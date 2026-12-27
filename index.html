@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Конвертер КИПиА</title>
-<meta name="claude:search" content="Конвертер КИПиА: перевод давления между Па, кПа, МПа, бар, кгс/см², мм вод. ст., мм рт. ст., атм, psi и другими единицами, пересчёт избыточного и абсолютного давления. Второй раздел переводит токовый сигнал 4–20 мА (а также 0–20, 0–5 мА, 0–10 В) в единицы измерения и обратно, со шкалой, таблицей точек и кодом ПЛК. Pressure unit converter and 4-20 mA scaling calculator.">
+<meta name="claude:search" content="Конвертер КИПиА: перевод давления между Па, кПа, МПа, бар, кгс/см², мм вод. ст., мм рт. ст., атм, psi и другими единицами, пересчёт избыточного и абсолютного давления. Второй раздел переводит токовый сигнал 4–20 мА (а также 0–20, 0–5 мА, 0–10 В) в единицы измерения и обратно, со шкалой, таблицей точек и кодом ПЛК. Третий раздел считает приведённую погрешность и вариацию датчика по точкам и сравнивает с допуском. Pressure unit converter and 4-20 mA scaling calculator.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -96,10 +96,23 @@ dd{margin:0;text-align:right;font-size:20px;font-weight:500}
 @media(min-width:1000px){.p{grid-template-columns:340px minmax(0,1fr)}}
 @media(min-width:601px) and (max-width:999px){.p .disp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.cell:last-child:nth-child(odd){grid-column:1/-1}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}.cell .v{padding-left:10px}.cell .v b{font-size:17px}.cell .c{width:36px}.disp{padding:16px 14px}.out{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.out>:first-child{grid-column:1/-1}.set{grid-template-columns:repeat(2,minmax(0,1fr))}td{font-size:15px}.scale span{font-size:13px}}
+/* погрешность */
+#vt{margin-top:22px}#vt td{padding:6px 0 6px 12px}#vt th{padding-left:12px}#vt th:first-child,#vt td:first-child{padding-left:0}
+#vt input{width:100%;max-width:120px;text-align:right}
+#vt input.no{border:2px solid var(--hotx)}
+#vt .no:not(input){color:var(--hotx);font-weight:600}
+#pov .set{align-items:end}
+#pov .out b{display:block;font-size:clamp(26px,4vw,40px);font-weight:500;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+#vr.no{color:#ff8a55}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:860px){#vt thead{display:none}#vt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;padding:14px 0;border-top:1px solid var(--line)}
+#vt td{border:0;padding:0;text-align:left;font-size:16px}#vt td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:400}
+#vt input{text-align:left;max-width:none;margin-top:3px}#vt td:nth-child(8){order:1}#vt td:nth-child(6),#vt td:nth-child(7){order:2}#vt td:nth-child(9){order:3}}
+@media(max-width:600px){header a{margin-right:14px}}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Конвертер КИПиА</h1><nav><a href="#davl">Давление</a><a href="#tok">Сигнал 4–20 мА</a></nav></div></header>
+<header><div class="in"><h1>Конвертер КИПиА</h1><nav><a href="#davl">Давление</a><a href="#tok">4–20 мА</a><a href="#pov">Погрешность</a></nav></div></header>
 
 <main>
 <section class="band" id="davl"><div class="in">
@@ -159,6 +172,26 @@ dd{margin:0;text-align:right;font-size:20px;font-weight:500}
   </div>
 </div>
 </div></section>
+
+<section class="band" id="pov"><div class="in">
+<h2>Приведённая погрешность</h2>
+<p style="margin:0 0 18px"><span id="vs"></span> <a href="#tok" style="color:inherit">Изменить шкалу</a></p>
+<div class="set">
+  <div><label for="tg">Допуск погрешн., ±&nbsp;%</label><input type="text" id="tg" inputmode="decimal" autocomplete="off"></div>
+  <div><label for="tv">Допуск вариации, %</label><input type="text" id="tv" inputmode="decimal" autocomplete="off" placeholder="не оценивать"></div>
+  <div><label for="vn">Точки</label><select id="vn"><option value="4">5 точек</option><option value="10">11 точек</option></select></div>
+  <div><label for="dev">Прибор, зав. №</label><input type="text" id="dev" maxlength="60" autocomplete="off"></div>
+</div>
+<div class="disp"><div class="out">
+  <div><span class="lab">Заключение</span><b id="vr" role="status"></b><div class="u" id="vi"></div></div>
+  <div><span class="lab">Наибольшая погрешность</span><b id="vg"></b><div class="u" id="vgp"></div></div>
+  <div><span class="lab">Наибольшая вариация</span><b id="vv"></b><div class="u" id="vvp"></div></div>
+</div></div>
+<table id="vt"><thead><tr id="vh"></tr></thead><tbody id="vb"></tbody></table>
+<div class="act"><button type="button" id="vc">Копировать протокол</button><button type="button" id="vx">Очистить измерения</button></div>
+<div class="fx" style="margin-top:20px"><span class="lab">Расчёт для худшей точки</span><span id="vf"></span></div>
+<p class="note" style="margin-top:0">Погрешность приведена к диапазону выходного сигнала. Обратный ход можно не заполнять, тогда вариация не считается. Enter переводит к следующей точке: вверх по шкале, затем обратно. Расчёт не заменяет методику поверки на конкретный прибор.</p>
+</div></section>
 </main>
 <div id="msg" role="status"></div>
 
@@ -173,8 +206,8 @@ const K=Object.fromEntries(P);
 const SIG={'4–20 мА':[4,20,'мА',3,22],'0–20 мА':[0,20,'мА',0,22],'0–5 мА':[0,5,'мА',0,5.5],'0–10 В':[0,10,'В',0,11],'1–5 В':[1,5,'В',.75,5.5],'2–10 В':[2,10,'В',1.5,11]};
 const EU=['°C','%','м','мм','м³/ч','м³/с','л/мин','т/ч','кг/ч','кг/м³','м/с','мм/с','об/мин','pH'];
 
-const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250'};
-let S={...DEF};
+const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250',tg:'0,5',tv:'',vn:'4',dev:'',m:{}};
+let S={...DEF,m:{}};
 const KEY='kipia-conv-1';
 
 const num=t=>{t=String(t).replace(/[\s\u00a0\u202f]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)?Number(t):NaN};
@@ -262,19 +295,73 @@ function drawT(){
   if(E&&sq&&x<0)$('f1').textContent=`Сигнал ниже ${c.a} ${c.u}: корень принимается равным 0, величина ${fmt(val)} ${u}`;
   $('f2').textContent=E&&!(sq&&x<0)?`${c.a} + ${W} × ((${fmt(val)} − ${br(c.lo)}) / (${fmt(c.hi)} − ${br(c.lo)}))${sq?'²':''} = ${fmt(s)} ${c.u}`:'—';
 }
-const draw=()=>{drawP();drawT();save()};
+
+// ---------- приведённая погрешность ----------
+// Измерения хранятся отдельно для каждого сочетания сигнала, характеристики и числа точек
+const mkey=()=>[S.st,S.ch,S.vn].join('|');
+const meas=()=>{const k=mkey(),N=+S.vn+1,o=S.m[k];
+  const ok=o&&['up','dn'].every(q=>Array.isArray(o[q])&&o[q].length===N&&o[q].every(v=>typeof v==='string'));
+  return ok?o:S.m[k]={up:Array(N).fill(''),dn:Array(N).fill('')}};
+const pct=(v,sign)=>isNaN(v)?'—':(sign&&v>5e-5?'+':'')+fmt(Number(v.toFixed(4))||0)+'\u00a0%';
+function calcV(){
+  const c=ctx(),W=c.b-c.a,M=meas(),N=+S.vn,tg=num(S.tg),tv=S.tv.trim()?num(S.tv):null,e=1e-9;
+  const val=t=>t.trim()?num(t):null; // null: пусто, NaN: не число
+  const rows=M.up.map((_,i)=>{const q=i/N,I=c.a+W*p2x(q),u=val(M.up[i]),d=val(M.dn[i]);
+    const g=v=>v===null?NaN:(v-I)/W*100,gu=g(u),gd=g(d),h=Math.abs(gu-gd);
+    const bu=Math.abs(gu)>tg+e,bd=Math.abs(gd)>tg+e,bh=tv!==null&&h>tv+e;
+    return{q:q*100,set:c.sp?snap(c.lo+c.sp*q,c.sp):NaN,I,u,d,gu,gd,h,bu,bd,bh,bad:bu||bd||bh}});
+  const nan=rows.some(r=>Number.isNaN(r.u)||Number.isNaN(r.d)),nu=rows.filter(r=>r.u!==null).length,nd=rows.filter(r=>r.d!==null).length,all=N+1;
+  const top=(k,o)=>rows.reduce((m,r)=>k.reduce((m,x)=>Math.abs(r[x])>(m?Math.abs(m.v):-1)?{v:r[x],r,x}:m,m),null);
+  const need=nd?2*all:all;let v,no=false,info='';
+  if(!(tg>0)){v='Нет допуска';info='Укажите допуск погрешности, например 0,5'}
+  else if(tv!==null&&!(tv>=0)){v='Проверьте ввод';info='Допуск вариации должен быть числом'}
+  else if(nan){v='Проверьте ввод';info='В измерениях есть не число'}
+  else if(rows.some(r=>r.bad)){v='Не годен';no=true;info='Вне допуска, точек: '+rows.filter(r=>r.bad).length}
+  else if(nu+nd<need){v=nu+nd?'Не завершено':'Нет измерений';info=`Заполнено ${nu+nd} из ${need}`}
+  else{v='Годен';info=nd?'Прямой и обратный ход':'Только прямой ход'}
+  return{c,W,tg,tv,rows,v,no,info,g:top(['gu','gd']),h:top(['h'])}}
+let built='';
+function drawV(){
+  const R=calcV(),{c,W}=R,u=unit(),M=meas(),key=mkey()+c.u;
+  const L=['Точка','Задать, '+u,`Расчёт, ${c.u}`,`Прямой, ${c.u}`,`Обратный, ${c.u}`,'γ прямой','γ обратный','Вариация','Итог'];
+  $('vs').textContent=`Шкала ${fmt(c.lo)}…${fmt(c.hi)} ${u}, сигнал ${S.st}, характеристика ${S.ch==='sq'?'корневая':'линейная'}.`;
+  if(built!==key){built=key; // строки пересоздаются только при смене набора точек, чтобы не терять фокус
+    $('vb').innerHTML=R.rows.map((r,i)=>`<tr>${L.map((_,j)=>j===3||j===4?`<td><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" id="${j===3?'up':'dn'}${i}" aria-label="${j===3?'Прямой':'Обратный'} ход, точка ${r.q} %"></td>`:'<td></td>').join('')}</tr>`).join('');
+    R.rows.forEach((_,i)=>{$('up'+i).value=M.up[i];$('dn'+i).value=M.dn[i]})}
+  $('vh').innerHTML=L.map(t=>`<th>${esc(t)}</th>`).join('');
+  R.rows.forEach((r,i)=>{const T=$('vb').rows[i].cells;L.forEach((t,j)=>T[j].dataset.l=t);
+    const set=(j,t,no)=>{T[j].textContent=t;T[j].className=no?'no':''};
+    set(0,r.q+' %');set(1,fmt(r.set));set(2,fmt(r.I));set(5,pct(r.gu,1),r.bu);set(6,pct(r.gd,1),r.bd);set(7,pct(r.h),r.bh);
+    set(8,r.bad?'вне допуска':r.u===null&&r.d===null||!(R.tg>0)||Number.isNaN(r.u)||Number.isNaN(r.d)?'—':'в допуске',r.bad);
+    $('up'+i).className=r.bu||Number.isNaN(r.u)?'no':'';$('dn'+i).className=r.bd||Number.isNaN(r.d)?'no':''});
+  $('vr').textContent=R.v;$('vr').className=R.no?'no':'';$('vi').textContent=R.info;
+  const way=x=>x==='gu'?'прямой ход':'обратный ход';
+  $('vg').textContent=R.g?pct(R.g.v,1):'—';
+  $('vgp').textContent=(R.g?`${R.g.r.q} % шкалы, ${way(R.g.x)}. `:'')+(R.tg>0?`Допуск ±${fmt(R.tg)}\u00a0% (±${fmt(R.tg*W/100,4)}\u00a0${c.u})`:'');
+  $('vv').textContent=R.h?pct(R.h.v):'—';
+  $('vvp').textContent=R.h?`${R.h.r.q} % шкалы. ${R.tv>=0&&R.tv!==null?`Допуск ${fmt(R.tv)} %`:'Допуск не задан'}`:'Нужен обратный ход';
+  $('vf').textContent=R.g?`γ = (${fmt(R.g.x==='gu'?R.g.r.u:R.g.r.d)} − ${fmt(R.g.r.I)}) / (${c.b} − ${c.a}) × 100 % = ${pct(R.g.v,1)}`:`γ = (Iизм − Iрасч) / (${c.b} − ${c.a}) × 100 %`;
+}
+function protocol(){
+  const R=calcV(),clean=t=>t.replace(/[\u00a0\u202f]/g,'').replace(/−/g,'-'),rows=[...document.querySelectorAll('#vb tr')];
+  const head=[S.dev.trim()?'Прибор: '+S.dev.trim():'',$('vs').textContent,`Допуск погрешности: ±${S.tg} %`+(R.tv!==null?`, допуск вариации: ${S.tv} %`:'')].filter(Boolean);
+  return[...head,[...$('vh').cells].map(x=>x.textContent).join('\t'),
+    ...rows.map(r=>[...r.cells].map(x=>x.firstElementChild?x.firstElementChild.value||'—':clean(x.textContent)).join('\t')),
+    'Наибольшая погрешность: '+clean($('vg').textContent),'Наибольшая вариация: '+clean($('vv').textContent),`Заключение: ${R.v} (${R.info})`].join('\n')}
+let undo=null; // очищенные измерения, чтобы их можно было вернуть
+const draw=()=>{drawP();drawT();drawV();save()};
 
 function start(d){
   let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
   const src=d&&d.pv!==undefined?d:old;
-  for(const k in DEF)if(typeof src[k]===typeof DEF[k])S[k]=src[k];
+  for(const k in DEF)if(src[k]!==null&&typeof src[k]===typeof DEF[k])S[k]=src[k];
   if(!K[S.pu])S.pu=DEF.pu;if(!SIG[S.st])S.st=DEF.st;if(!K[S.eu]&&!EU.includes(S.eu)&&S.eu!=='own')S.eu=DEF.eu;
   if(!['sg','ev','pc'].includes(S.src))S.src='sg';
   const opt=a=>a.map(v=>`<option>${esc(v)}</option>`).join('');
   $('pu').innerHTML=opt(P.map(q=>q[0]));$('st').innerHTML=opt(Object.keys(SIG));
   $('eu').innerHTML=`<optgroup label="Давление">${opt(P.map(q=>q[0]))}</optgroup><optgroup label="Другие величины">${opt(EU)}<option value="own">Своя…</option></optgroup>`;
   $('cells').innerHTML=P.map(([n],i)=>`<div class="cell"><button type="button" class="v" data-u="${i}"><span>${n}</span><b></b></button><button type="button" class="c" data-c="${i}" aria-label="Копировать значение, ${n}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 3V2.5h-8v8H3"/></svg></button></div>`).join('');
-  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs'];
+  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs','tg','tv','vn','dev'];
   F.forEach(k=>{$(k).value=S[k];if(!$(k).value&&S[k])S[k]=$(k).value=DEF[k];
     $(k).addEventListener('input',e=>{
       S[k]=e.target.value;
@@ -288,7 +375,18 @@ function start(d){
     if(D.neg){const i=$(D.neg),t=i.value.trim();i.value=/^[-−]/.test(t)?t.slice(1):'-'+t.replace(/^\+/,'');i.dispatchEvent(new Event('input'));i.focus()}
     if(D.u){const v=num(S.pv);if(!isNaN(v))S.pv=raw(v*K[S.pu]/P[D.u][1]);S.pu=P[D.u][0];put('pv',S.pv);put('pu',S.pu);draw()}
     if(D.c){const v=pOut();if(isFinite(v)){const t=raw(v/P[D.c][1],+S.pd);copy(t,`Скопировано: ${t} ${P[D.c][0]}`)}}});
-  $('ct').addEventListener('click',()=>copy([...document.querySelectorAll('table tr')].map(r=>[...r.cells].map(c=>c.textContent.replace(/[\u00a0\u202f]/g,c.tagName==='TD'?'':' ').replace('−','-')).join('\t')).join('\n'),'Таблица скопирована, её можно вставить в Excel'));
+  $('ct').addEventListener('click',()=>copy([...document.querySelectorAll('#tok table tr')].map(r=>[...r.cells].map(c=>c.textContent.replace(/[\u00a0\u202f]/g,c.tagName==='TD'?'':' ').replace('−','-')).join('\t')).join('\n'),'Таблица скопирована, её можно вставить в Excel'));
+  // измерения
+  const hit=e=>/^(up|dn)(\d+)$/.exec(e.target.id);
+  const forget=()=>{undo=null;$('vx').textContent='Очистить измерения'};
+  $('vb').addEventListener('input',e=>{const h=hit(e);if(h){meas()[h[1]][h[2]]=e.target.value;forget();drawV();save()}});
+  $('vb').addEventListener('keydown',e=>{const h=hit(e);if(!h||e.key!=='Enter')return;e.preventDefault();
+    const i=+h[2],n=h[1]==='up'?(i<+S.vn?'up'+(i+1):'dn'+i):i?'dn'+(i-1):'';if(n){$(n).focus();$(n).select()}else e.target.blur()});
+  ['st','ch','vn'].forEach(k=>$(k).addEventListener('input',forget));
+  $('vx').addEventListener('click',()=>{const k=mkey();
+    if(undo){S.m[k]=undo;forget()}else{undo=meas();delete S.m[k];$('vx').textContent='Вернуть измерения'}
+    built='';drawV();save()});
+  $('vc').addEventListener('click',()=>copy(protocol(),'Протокол скопирован, его можно вставить в Excel'));
   solve();draw();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
