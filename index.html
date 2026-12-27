@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Конвертер КИПиА</title>
 <meta name="claude:search" content="Конвертер КИПиА: перевод давления между Па, кПа, МПа, бар, кгс/см², мм вод. ст., мм рт. ст., атм, psi и другими единицами, пересчёт избыточного и абсолютного давления. Второй раздел переводит токовый сигнал 4–20 мА (а также 0–20, 0–5 мА, 0–10 В) в единицы измерения и обратно, со шкалой, таблицей точек и кодом ПЛК. Pressure unit converter and 4-20 mA scaling calculator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="КИПиА">
+<meta name="theme-color" content="#101113">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--face:light-dark(#fff,#1e2023);--ink:light-dark(#101113,#f1f2f3);--mute:light-dark(#54585f,#a6abb3);--line:light-dark(#c9ccd1,#3a3d43);--strip:light-dark(#101113,#000);--hot:#ff4f00;--hotx:light-dark(#b83800,#ff8a55)}
@@ -288,6 +293,8 @@ function start(d){
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+// установка на телефон и работа без интернета
+if(location.protocol!=='file:')try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
 }
 </script>
 </body>
