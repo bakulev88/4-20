@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конвертер КИПиА</title>
+<meta name="claude:search" content="Конвертер КИПиА: перевод давления между Па, кПа, МПа, бар, кгс/см², мм вод. ст., мм рт. ст., атм, psi и другими единицами, пересчёт избыточного и абсолютного давления. Второй раздел переводит токовый сигнал 4–20 мА (а также 0–20, 0–5 мА, 0–10 В) в единицы измерения и обратно, со шкалой, таблицей точек и кодом ПЛК. Pressure unit converter and 4-20 mA scaling calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--face:light-dark(#fff,#1e2023);--ink:light-dark(#101113,#f1f2f3);--mute:light-dark(#54585f,#a6abb3);--line:light-dark(#c9ccd1,#3a3d43);--strip:light-dark(#101113,#000);--hot:#ff4f00;--hotx:light-dark(#b83800,#ff8a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+header{background:var(--strip);color:#fff;padding:14px max(5vw,16px)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px}
+h1{font-size:22px;font-weight:600;line-height:1.1;margin:0;flex:1 1 200px}
+header a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margin-right:18px;text-underline-offset:5px}header a:last-child{margin-right:0}
+h2{font-size:clamp(28px,4.5vw,42px);font-weight:500;line-height:1.05;letter-spacing:-.02em;margin:0 0 20px}
+h3{font-size:19px;font-weight:600;margin:0}
+#tok{background:var(--face)}
+label,.lab{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,button{font:inherit;color:inherit;font-size:16px}
+input[type=text],select{width:100%;height:46px;border:1px solid var(--line);border-radius:4px;background:var(--face);padding:0 12px}
+#tok input[type=text],#tok select{background:var(--bg)}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--face);padding:0 14px}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.pm{display:flex;gap:6px}.pm button{flex:none;width:46px;padding:0}
+.err{color:var(--hotx);font-weight:500;font-size:15px;margin:8px 0 0}.err:empty{display:none}
+/* чёрный дисплей прибора */
+.disp{background:#0b0c0d;color:#fff;border-radius:8px;padding:18px 20px}
+.disp label,.disp .lab{color:#b4b8bf}
+.disp input[type=text],#tok .disp input[type=text]{background:none;border:0;border-bottom:2px solid #5a5e66;border-radius:0;height:64px;padding:0;font-size:clamp(34px,6vw,50px);font-weight:500;letter-spacing:-.02em;color:#fff}
+.disp input[type=text]:focus{outline:0;border-color:var(--hot)}
+.disp select{background:#24262a;border-color:#4a4e55;color:#fff}
+.disp option{background:#24262a;color:#fff}
+.disp button{background:#24262a;border-color:#4a4e55;color:#fff}
+.p{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.p .disp{display:grid;gap:16px;align-content:start}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;align-content:start}
+.cell{display:flex;background:var(--face)}
+.cell button{border:0;border-radius:0;background:none}
+.cell .v{flex:1;text-align:left;padding:9px 0 9px 14px;line-height:1.3}
+.cell .v span{display:block;font-size:14px;color:var(--mute)}
+.cell .v b{font-size:20px;font-weight:500;overflow-wrap:anywhere}
+.cell .c,.cp{color:var(--mute)}.cell .c{flex:none;width:46px;padding:0}
+.cell .c:hover{color:var(--hotx)}
+.cell.on{background:var(--hot)}.cell.on :is(button,span,b){color:#101113}
+.cell :focus-visible{outline-offset:-3px}
+svg{display:block;margin:auto}
+.note{font-size:14px;color:var(--mute);max-width:75ch;margin:12px 0 0}
+/* шкала */
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px;margin-bottom:18px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}
+.u{font-size:18px;color:#b4b8bf;margin-top:4px}
+.scale{container-type:inline-size;position:relative;height:128px;margin:26px 14px 0;user-select:none}
+.scale i{position:absolute;top:34px;width:1px;height:16px;background:#7d828b}
+.scale i.m{width:2px;height:34px;background:#fff;margin-left:-1px}
+.scale span{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+.scale .t{top:4px;font-weight:600}.scale .b{top:98px;color:#d3d6da}
+.bar{position:absolute;top:74px;height:12px;background:#2c2f34;left:0;right:0}
+.bar div{position:absolute;top:0;bottom:0}
+.bar .z{background:repeating-linear-gradient(135deg,#7d828b 0 2px,transparent 2px 6px)}
+.bar .f{background:var(--hot)}
+.needle{position:absolute;top:26px;height:66px;width:4px;margin-left:-2px;background:var(--hot);pointer-events:none}
+.needle::before{content:"";position:absolute;left:-8px;top:-4px;border:10px solid transparent;border-top:14px solid var(--hot)}
+.scale input{position:absolute;inset:24px -14px auto;width:calc(100% + 28px);height:70px;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.scale input::-webkit-slider-thumb{width:28px;height:70px}
+.scale input::-moz-range-thumb{width:28px;height:70px;border:0}
+.scale:has(:focus-visible){outline:2px solid var(--hot);outline-offset:4px;border-radius:4px}
+#stat{font-weight:500;margin:10px 0 0}
+#stat.bad{color:#ff8a55}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px 40px;margin-top:32px}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.hd h3{flex:1 1 130px}.hd select{width:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;font-weight:400;color:var(--mute);text-align:right;padding:6px 0 6px 8px;vertical-align:bottom}
+td{text-align:right;padding:9px 0 9px 8px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+dl{margin:0}dl>div{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+dt{color:var(--mute)}dt select,dt .r{width:auto!important;max-width:100%;display:inline-block;margin-top:4px}dt .r{width:92px!important}dt label{margin:0;font-size:16px}
+dd{margin:0;text-align:right;font-size:20px;font-weight:500}
+.fx{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:break-word}
+#alt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin-top:16px;padding-top:14px;border-top:1px solid #3a3d43}
+#alt span{display:block;font-size:14px;color:#b4b8bf}#alt b{font-weight:500;font-size:18px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#101113;color:#fff;border:1px solid #5a5e66;border-radius:4px;padding:10px 16px;opacity:0;pointer-events:none;max-width:90vw}
+#msg.on{opacity:1}
+[hidden]{display:none!important}
+@media(min-width:1000px){.p{grid-template-columns:340px minmax(0,1fr)}}
+@media(min-width:601px) and (max-width:999px){.p .disp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cell:last-child:nth-child(odd){grid-column:1/-1}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}.cell .v{padding-left:10px}.cell .v b{font-size:17px}.cell .c{width:36px}.disp{padding:16px 14px}.out{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.out>:first-child{grid-column:1/-1}.set{grid-template-columns:repeat(2,minmax(0,1fr))}td{font-size:15px}.scale span{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Конвертер КИПиА</h1><nav><a href="#davl">Давление</a><a href="#tok">Сигнал 4–20 мА</a></nav></div></header>
+
+<main>
+<section class="band" id="davl"><div class="in">
+<h2>Перевод давления</h2>
+<div class="p">
+  <div class="disp">
+    <div><label for="pv">Значение</label><div class="pm"><input type="text" id="pv" inputmode="decimal" autocomplete="off"><button type="button" data-neg="pv" aria-label="Сменить знак">±</button></div></div>
+    <div><label for="pu">Единица</label><select id="pu"></select></div>
+    <div><label for="pm">Вид давления</label><select id="pm"><option value="0">Без пересчёта</option><option value="1">Избыточное → абсолютное</option><option value="-1">Абсолютное → избыточное</option></select></div>
+    <div id="pab"><label for="pa">Атмосферное давление, кПа</label><div class="pm"><input type="text" id="pa" inputmode="decimal" autocomplete="off" style="font-size:22px;height:44px"></div></div>
+    <div><label for="pd">Значащих цифр</label><select id="pd"><option>4</option><option>6</option><option>8</option></select></div>
+  </div>
+  <div>
+    <div class="cells" id="cells"></div>
+    <p class="err" id="perr" role="status"></p>
+    <p class="note">Нажмите на ячейку, чтобы сделать её единицу исходной. Столбы жидкости приняты условные: вода 4&nbsp;°C, ртуть 0&nbsp;°C, g = 9,80665 м/с².</p>
+  </div>
+</div>
+</div></section>
+
+<section class="band" id="tok"><div class="in">
+<h2>Сигнал 4–20 мА в единицы измерения</h2>
+<div class="set">
+  <div><label for="st">Сигнал</label><select id="st"></select></div>
+  <div><label for="lo">Начало шкалы</label><div class="pm"><input type="text" id="lo" inputmode="decimal" autocomplete="off"><button type="button" data-neg="lo" aria-label="Сменить знак начала шкалы">±</button></div></div>
+  <div><label for="hi">Конец шкалы</label><div class="pm"><input type="text" id="hi" inputmode="decimal" autocomplete="off"><button type="button" data-neg="hi" aria-label="Сменить знак конца шкалы">±</button></div></div>
+  <div><label for="eu">Единица</label><select id="eu"></select></div>
+  <div id="cub"><label for="cu">Своя единица</label><input type="text" id="cu" maxlength="12" autocomplete="off"></div>
+  <div><label for="ch">Характеристика</label><select id="ch"><option value="lin">Линейная</option><option value="sq">Корень (ΔP → расход)</option></select></div>
+</div>
+<div class="disp">
+  <div class="out">
+    <div><label for="ev">Измеряемая величина</label><div class="pm"><input type="text" id="ev" inputmode="decimal" autocomplete="off"><button type="button" data-neg="ev" aria-label="Сменить знак величины">±</button></div><div class="u" id="evu"></div></div>
+    <div><label for="sg">Сигнал</label><input type="text" id="sg" inputmode="decimal" autocomplete="off"><div class="u" id="sgu"></div></div>
+    <div><label for="pc">Величина, % шкалы</label><input type="text" id="pc" inputmode="decimal" autocomplete="off"><div class="u">%</div></div>
+  </div>
+  <div class="scale"><div id="ticks"></div><div class="bar" id="bar"></div><div class="needle" id="needle"></div><input type="range" id="sl" aria-label="Уровень сигнала"></div>
+  <p id="stat" role="status"></p>
+  <div id="alt"></div>
+</div>
+<p class="note">Поля связаны: введите любое из трёх или двигайте стрелку. Диапазон 0–1,6 МПа при первом открытии дан для примера.</p>
+
+<div class="two">
+  <div>
+    <div class="hd"><h3>Точки проверки</h3><select id="np" aria-label="Число точек"><option value="4">5 точек</option><option value="10">11 точек</option></select><button type="button" id="ct">Копировать</button></div>
+    <table><thead><tr><th>Шкала, %</th><th id="h1"></th><th id="h2"></th><th>Код ПЛК</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+  <div>
+    <h3 style="margin-bottom:14px">Для контроллера и протокола</h3>
+    <dl>
+      <div><dt><label for="cd">Код ПЛК, шкала</label><select id="cd"><option value="27648">0…27648 (Siemens S7)</option><option value="4095">0…4095 (12 бит)</option><option value="10000">0…10000</option><option value="32767">0…32767</option><option value="65535">0…65535 (16 бит)</option></select></dt><dd id="code"></dd></div>
+      <div id="rb"><dt><label for="rs">Напряжение на резисторе номиналом, Ом</label><input type="text" class="r" id="rs" inputmode="decimal" autocomplete="off"></dt><dd id="volt"></dd></div>
+    </dl>
+    <div class="fx"><span class="lab">Сигнал → величина</span><span id="f1"></span></div>
+    <div class="fx"><span class="lab">Величина → сигнал</span><span id="f2"></span></div>
+    <p class="note" style="margin-top:0">Код 0 соответствует началу сигнала (для 4–20 мА это 4 мА).</p>
+  </div>
+</div>
+</div></section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Множители: сколько Па в одной единице
+const G=9.80665, HG=133.322387415, PSI=6894.757293168;
+const P=[['Па',1],['кПа',1e3],['МПа',1e6],['бар',1e5],['мбар (гПа)',100],['кгс/см²',G*1e4],['кгс/м²',G],['мм вод. ст.',G],['м вод. ст.',G*1e3],['мм рт. ст.',HG],['атм',101325],['psi',PSI],['дюйм вод. ст.',G*25.4],['дюйм рт. ст.',HG*25.4],['ksi',PSI*1e3]];
+const K=Object.fromEntries(P);
+// Сигналы: начало, конец, единица, границы шкалы на экране
+const SIG={'4–20 мА':[4,20,'мА',3,22],'0–20 мА':[0,20,'мА',0,22],'0–5 мА':[0,5,'мА',0,5.5],'0–10 В':[0,10,'В',0,11],'1–5 В':[1,5,'В',.75,5.5],'2–10 В':[2,10,'В',1.5,11]};
+const EU=['°C','%','м','мм','м³/ч','м³/с','л/мин','т/ч','кг/ч','кг/м³','м/с','мм/с','об/мин','pH'];
+
+const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250'};
+let S={...DEF};
+const KEY='kipia-conv-1';
+
+const num=t=>{t=String(t).replace(/[\s\u00a0\u202f]/g,'').replace(/[−–]/g,'-').replace(',','.');return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)?Number(t):NaN};
+const raw=(v,p=10)=>{if(!isFinite(v))return '';const n=Number(v.toPrecision(p));const a=Math.abs(n);return (n&&a<1e-6?n.toExponential():n.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:18})).replace('.',',')};
+const SUP={'-':'⁻',0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+const fmt=(v,p=6)=>{if(!isFinite(v))return '—';const n=Number(v.toPrecision(p)),a=Math.abs(n);
+  if(n&&(a<1e-5||a>=1e10)){const [m,e]=n.toExponential().split('e');return m.replace('.',',').replace('-','−')+'·10'+[...String(+e)].map(c=>SUP[c]).join('')}
+  return n.toLocaleString('ru-RU',{maximumFractionDigits:14}).replace('-','−')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let tm;const say=t=>{$('msg').textContent=t;$('msg').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('msg').classList.remove('on'),1800)};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);say(m)}catch{say('Браузер не дал скопировать')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const put=(id,v)=>{if($(id).value!==v)$(id).value=v};
+
+// ---------- давление ----------
+const pOut=()=>{ // результат в Па
+  const v=num(S.pv),m=+S.pm,a=m?num(S.pa)*1e3:0;
+  return v*K[S.pu]+m*a};
+function drawP(){
+  const pa=pOut(),d=+S.pd,m=+S.pm,v=num(S.pv);
+  $('pab').hidden=!m;
+  $('cells').querySelectorAll('.cell').forEach((c,i)=>{
+    c.classList.toggle('on',P[i][0]===S.pu);
+    c.querySelector('b').textContent=fmt(pa/P[i][1],d)});
+  const abs=m===1?pa:m===-1?v*K[S.pu]:NaN;
+  $('perr').textContent=isNaN(v)?'Введите число, например 0,6':m&&!(num(S.pa)>0)?'Введите атмосферное давление, например 101,325':abs<0?'Абсолютное давление получилось ниже нуля, проверьте ввод':'';
+}
+
+// ---------- сигнал ----------
+const unit=()=>S.eu==='own'?(S.cu.trim()||'ед.'):S.eu;
+const snap=(v,s)=>Math.abs(v)<Math.abs(s)*1e-12?0:v;
+const x2p=x=>S.ch==='sq'?Math.sqrt(Math.max(0,x)):x;      // доля сигнала → доля шкалы
+const p2x=p=>S.ch==='sq'?(p<0?NaN:p*p):p;                // обратно
+const code=x=>{const n=+S.cd,c=Math.round(x*n);return n===4095||n===65535?Math.min(n,Math.max(0,c)):c||0};
+function ctx(){const [a,b,u,dl,dh]=SIG[S.st],lo=num(S.lo),hi=num(S.hi);return{a,b,u,dl,dh,lo,hi,sp:hi-lo}}
+function solve(){ // пересчитать S.sig из поля, которое ввёл пользователь
+  const c=ctx(),t=num(S.txt);let x;
+  if(S.src==='sg'){S.sig=isNaN(t)?null:t;return}
+  x=S.src==='ev'?p2x((t-c.lo)/c.sp):p2x(t/100);
+  S.sig=isFinite(x)?c.a+x*(c.b-c.a):null}
+function status(c,s,t){
+  if(isNaN(c.lo)||isNaN(c.hi))return['Введите начало и конец шкалы числами',1];
+  if(!c.sp)return['Начало и конец шкалы совпадают',1];
+  if(isNaN(t))return['Введите число',1];
+  if(s===null)return['При корневой характеристике величина не может быть ниже начала шкалы',1];
+  const e=1e-9;
+  if(S.st==='4–20 мА'){
+    if(s<=3.6+e)return[s<.5?'Нет тока: обрыв цепи или нет питания':'Авария датчика, низкий уровень (≤ 3,6 мА по NAMUR NE 43)',1];
+    if(s<3.8-e)return['Ниже рабочей зоны NAMUR NE 43 (3,8–20,5 мА)',1];
+    if(s<4-e)return['Чуть ниже шкалы, в допуске NAMUR NE 43',0];
+    if(s<=20+e)return['Сигнал в норме',0];
+    if(s<=20.5+e)return['Чуть выше шкалы, в допуске NAMUR NE 43',0];
+    if(s<21-e)return['Выше рабочей зоны NAMUR NE 43 (3,8–20,5 мА)',1];
+    return['Авария датчика, высокий уровень (≥ 21 мА по NAMUR NE 43)',1]}
+  return s<c.a-e?['Сигнал ниже начала диапазона',1]:s>c.b+e?['Сигнал выше конца диапазона',1]:['Сигнал в норме',0]}
+function drawT(){
+  const c=ctx(),u=unit(),d=6,W=c.b-c.a,ok=isFinite(c.sp)&&c.sp!==0,s=S.sig,has=s!==null;
+  const x=has?(s-c.a)/W:NaN,p=x2p(x),val=ok&&has?snap(c.lo+c.sp*p,c.sp):NaN;
+  $('cub').hidden=S.eu!=='own';$('evu').textContent=u;$('sgu').textContent=c.u;
+  const show={ev:val,sg:has?s:NaN,pc:has?snap(p*100,1):NaN};
+  for(const k in show)put(k,S.src===k?S.txt:raw(show[k],7));
+  // шкала
+  const pos=v=>Math.min(100,Math.max(0,(v-c.dl)/(c.dh-c.dl)*100));
+  let h='';
+  for(let i=Math.ceil((c.dl-c.a)/W*32-1e-9);c.a+W*i/32<=c.dh+1e-9;i++)h+=`<i${i%8===0&&i>=0&&i<=32?' class="m"':''} style="left:${pos(c.a+W*i/32)}%"></i>`;
+  for(let i=0;i<5;i++){const l=pos(c.a+W*i/4),v=ok?snap(c.lo+c.sp*x2p(i/4),c.sp):NaN,al=`left:${l}%;transform:translateX(max(-50%,calc(${-l}cqw - 24px)))`;
+    h+=`<span class="t" style="${al}">${fmt(c.a+W*i/4)}</span><span class="b" style="${al}">${fmt(v,4)}</span>`}
+  $('ticks').innerHTML=h;
+  const n=pos(has?s:c.a),z=pos(c.a);
+  $('bar').innerHTML=`<div class="z" style="left:0;width:${z}%"></div><div class="z" style="left:${pos(c.b)}%;right:0"></div><div class="f" style="left:${Math.min(n,z)}%;width:${Math.abs(n-z)}%"></div>`;
+  $('needle').style.left=n+'%';
+  const r=$('sl');r.min=c.dl;r.max=c.dh;r.step=W/1600;r.value=has?s:c.a;r.setAttribute('aria-valuetext',has?`${fmt(s)} ${c.u}, ${fmt(val)} ${u}`:'нет данных');
+  const [m,bad]=status(c,s,num(S.txt));$('stat').textContent=m;$('stat').className=bad?'bad':'';
+  // то же давление в других единицах
+  const k=K[S.eu];$('alt').hidden=!k||!isFinite(val);
+  if(k)$('alt').innerHTML=['МПа','кПа','бар','кгс/см²','psi'].filter(q=>q!==S.eu).map(q=>`<div><span>${q}</span><b>${fmt(val*k/K[q])}</b></div>`).join('');
+  // таблица
+  $('h1').textContent='Сигнал, '+c.u;$('h2').textContent='Величина, '+u;
+  const N=+S.np;$('tb').innerHTML=Array.from({length:N+1},(_,i)=>{const q=i/N,xx=p2x(q);return`<tr><td>${q*100}</td><td>${fmt(c.a+W*xx,5)}</td><td>${ok?fmt(snap(c.lo+c.sp*q,c.sp)):'—'}</td><td>${code(xx)}</td></tr>`}).join('');
+  $('code').textContent=has?fmt(code(x),9):'—';
+  const R=num(S.rs);$('rb').hidden=c.u!=='мА';$('volt').textContent=has&&R>=0?fmt(s*R/1000,5)+' В':'—';
+  // формулы
+  const br=v=>v<0?`(${fmt(v)})`:fmt(v),sq=S.ch==='sq',E=ok&&has;
+  $('f1').textContent=E?(sq?`${fmt(c.lo)} + (${fmt(c.hi)} − ${br(c.lo)}) × √((${fmt(s)} − ${c.a}) / ${W}) = ${fmt(val)} ${u}`:`${fmt(c.lo)} + (${fmt(c.hi)} − ${br(c.lo)}) × (${fmt(s)} − ${c.a}) / ${W} = ${fmt(val)} ${u}`):'—';
+  if(E&&sq&&x<0)$('f1').textContent=`Сигнал ниже ${c.a} ${c.u}: корень принимается равным 0, величина ${fmt(val)} ${u}`;
+  $('f2').textContent=E&&!(sq&&x<0)?`${c.a} + ${W} × ((${fmt(val)} − ${br(c.lo)}) / (${fmt(c.hi)} − ${br(c.lo)}))${sq?'²':''} = ${fmt(s)} ${c.u}`:'—';
+}
+const draw=()=>{drawP();drawT();save()};
+
+function start(d){
+  let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+  const src=d&&d.pv!==undefined?d:old;
+  for(const k in DEF)if(typeof src[k]===typeof DEF[k])S[k]=src[k];
+  if(!K[S.pu])S.pu=DEF.pu;if(!SIG[S.st])S.st=DEF.st;if(!K[S.eu]&&!EU.includes(S.eu)&&S.eu!=='own')S.eu=DEF.eu;
+  if(!['sg','ev','pc'].includes(S.src))S.src='sg';
+  const opt=a=>a.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('pu').innerHTML=opt(P.map(q=>q[0]));$('st').innerHTML=opt(Object.keys(SIG));
+  $('eu').innerHTML=`<optgroup label="Давление">${opt(P.map(q=>q[0]))}</optgroup><optgroup label="Другие величины">${opt(EU)}<option value="own">Своя…</option></optgroup>`;
+  $('cells').innerHTML=P.map(([n],i)=>`<div class="cell"><button type="button" class="v" data-u="${i}"><span>${n}</span><b></b></button><button type="button" class="c" data-c="${i}" aria-label="Копировать значение, ${n}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 3V2.5h-8v8H3"/></svg></button></div>`).join('');
+  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs'];
+  F.forEach(k=>{$(k).value=S[k];if(!$(k).value&&S[k])S[k]=$(k).value=DEF[k];
+    $(k).addEventListener('input',e=>{
+      S[k]=e.target.value;
+      if(k==='st'){ // сохранить положение на шкале при смене типа сигнала
+        const [a,b]=SIG[S.st],q=(num($('pc').value)||0)/100,x=p2x(q);S.src='sg';S.sig=a+(isFinite(x)?x:0)*(b-a);S.txt=raw(S.sig,7)}
+      if(k==='ch'&&S.src==='pc'||k==='lo'||k==='hi'||k==='ch')if(S.src!=='sg'&&S.sig!==null){S.src='sg';S.txt=raw(S.sig,7)}
+      solve();draw()})});
+  ['ev','sg','pc'].forEach(k=>$(k).addEventListener('input',e=>{S.src=k;S.txt=e.target.value;solve();draw()}));
+  $('sl').addEventListener('input',e=>{S.src='sg';S.txt=raw(+e.target.value,5);solve();draw()});
+  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+    if(D.neg){const i=$(D.neg),t=i.value.trim();i.value=/^[-−]/.test(t)?t.slice(1):'-'+t.replace(/^\+/,'');i.dispatchEvent(new Event('input'));i.focus()}
+    if(D.u){const v=num(S.pv);if(!isNaN(v))S.pv=raw(v*K[S.pu]/P[D.u][1]);S.pu=P[D.u][0];put('pv',S.pv);put('pu',S.pu);draw()}
+    if(D.c){const v=pOut();if(isFinite(v)){const t=raw(v/P[D.c][1],+S.pd);copy(t,`Скопировано: ${t} ${P[D.c][0]}`)}}});
+  $('ct').addEventListener('click',()=>copy([...document.querySelectorAll('table tr')].map(r=>[...r.cells].map(c=>c.textContent.replace(/[\u00a0\u202f]/g,c.tagName==='TD'?'':' ').replace('−','-')).join('\t')).join('\n'),'Таблица скопирована, её можно вставить в Excel'));
+  solve();draw();
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
