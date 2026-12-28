@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Конвертер КИПиА</title>
-<meta name="claude:search" content="Конвертер КИПиА из четырёх разделов: единицы давления (МПа, бар, кгс/см², psi), сигнал 4–20 мА в единицы измерения и обратно, приведённая погрешность датчика по точкам, термосопротивления и термопары (Pt100, 50М, ХА, ХК). Чёрные приборные табло с оранжевой стрелкой. Pressure, 4-20 mA, RTD and thermocouple calculator.">
+<meta name="claude:search" content="Конвертер КИПиА из четырёх разделов: единицы давления (МПа, бар, кгс/см², psi), сигнал 4–20 мА в единицы измерения и обратно, проверка показаний датчика по допуску и приведённая погрешность по точкам, термосопротивления и термопары (Pt100, 50М, ХА, ХК). Чёрные приборные табло с оранжевой стрелкой. Pressure, 4-20 mA, RTD and thermocouple calculator.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -112,6 +112,15 @@ dd{margin:0;text-align:right;font-size:20px;font-weight:500}
 #temp tr.on td{font-weight:600;color:var(--hotx)}#tstat{margin:14px 0 0}#tstat:empty{display:none}#tstat.bad{color:#ff8a55}#temp .out b{display:block;font-size:clamp(26px,4vw,40px);font-weight:500;line-height:64px;letter-spacing:-.02em}
 header nav{display:flex;flex-wrap:wrap}
 @media(max-width:600px){#temp .out>div{grid-column:1/-1}#temp .out b{line-height:1.3}}
+/* проверка одной точки */
+#pov h3.big{font-size:clamp(21px,3vw,26px);font-weight:500;margin:0 0 14px}
+#pov .disp input[type=text]{background:none;border:0;border-bottom:2px solid #5a5e66}
+#qg{height:104px;margin-top:18px}#qg .bar{top:66px}#qg .needle{height:58px}#qg .b{top:84px}
+#qg .bar .ok{left:25%;right:25%;background:#8b9098}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px}
+@media(max-width:860px){.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:600px){#pov .four>div:nth-child(-n+3){grid-column:1/-1}}
+#qr.no,#qm.bad{color:#ff8a55}#qm{margin:12px 0 0}#qm:empty{display:none}
 </style>
 </head>
 <body>
@@ -177,10 +186,34 @@ header nav{display:flex;flex-wrap:wrap}
 </div></section>
 
 <section class="band" id="pov"><div class="in">
-<h2>Приведённая погрешность</h2>
+<h2>Погрешность датчика</h2>
+<h3 class="big">Одна точка: в допуске или нет</h3>
+<div class="set">
+  <div><label for="qlo">Шкала датчика от</label><div class="pm"><input type="text" id="qlo" inputmode="decimal" autocomplete="off"><button type="button" data-neg="qlo" aria-label="Сменить знак начала шкалы">±</button></div></div>
+  <div><label for="qhi">Шкала датчика до</label><div class="pm"><input type="text" id="qhi" inputmode="decimal" autocomplete="off"><button type="button" data-neg="qhi" aria-label="Сменить знак конца шкалы">±</button></div></div>
+  <div><label for="qeu">Единица</label><select id="qeu"></select></div>
+  <div><label for="qd" id="qdl"></label><input type="text" id="qd" list="tol" inputmode="decimal" autocomplete="off"></div>
+  <div><label for="qt">Допуск задан</label><select id="qt"><option value="red">% от шкалы</option><option value="rel">% от значения</option><option value="abs">в единицах</option></select></div>
+  <div><label for="qk">Показания датчика</label><select id="qk"><option value="ev">в единицах</option><option value="sg">в мА (4–20)</option></select></div>
+</div>
+<div class="disp">
+  <div class="four">
+    <div><label for="qa">Задано эталоном</label><div class="pm"><input type="text" id="qa" inputmode="decimal" autocomplete="off"><button type="button" data-neg="qa" aria-label="Сменить знак заданного значения">±</button></div><div class="u" id="qau"></div></div>
+    <div><label for="qb">Показывает датчик</label><div class="pm"><input type="text" id="qb" inputmode="decimal" autocomplete="off"><button type="button" data-neg="qb" aria-label="Сменить знак показания">±</button></div><div class="u" id="qbu"></div></div>
+    <div class="out" style="display:block"><span class="lab">Заключение</span><b id="qr" role="status"></b><div class="u" id="qi"></div></div>
+    <div class="out" style="display:block"><span class="lab">Погрешность</span><b id="qe"></b><div class="u" id="qf"></div></div>
+  </div>
+  <div class="scale" id="qg"><i class="m" style="left:25%"></i><i class="m" style="left:50%"></i><i class="m" style="left:75%"></i><span class="t" style="left:25%">мин.</span><span class="t" style="left:75%">макс.</span><div class="bar"><div class="z" style="left:0;width:25%"></div><div class="ok"></div><div class="z" style="right:0;width:25%"></div></div><span class="b" id="q1" style="left:25%"></span><span class="b" id="q2" style="left:50%"></span><span class="b" id="q3" style="left:75%"></span><div class="needle" id="qn"></div></div>
+  <p id="qm"></p>
+</div>
+<div class="fx" style="margin-top:14px"><span class="lab">Расчёт</span><span id="qx"></span></div>
+<div class="act" style="margin-top:0"><button type="button" id="qc">Копировать результат</button><button type="button" id="qs">Взять шкалу из раздела 4–20 мА</button></div>
+<p class="note">Шкалу и допуск возьмите из паспорта датчика. При первом открытии стоит пример: 0–10 кПа, допуск ±0,075 % от шкалы. Допуск можно ввести любой.</p>
+
+<h3 class="big" style="margin-top:44px">Поверка по точкам шкалы</h3>
 <p style="margin:0 0 18px"><span id="vs"></span> <a href="#tok" style="color:inherit">Изменить шкалу</a></p>
 <div class="set">
-  <div><label for="tg">Допуск погрешн., ±&nbsp;%</label><input type="text" id="tg" inputmode="decimal" autocomplete="off"></div>
+  <div><label for="tg">Допуск погрешн., ±&nbsp;%</label><input type="text" id="tg" list="tol" inputmode="decimal" autocomplete="off"></div>
   <div><label for="tv">Допуск вариации, %</label><input type="text" id="tv" inputmode="decimal" autocomplete="off" placeholder="не оценивать"></div>
   <div><label for="vn">Точки</label><select id="vn"><option value="4">5 точек</option><option value="10">11 точек</option></select></div>
   <div><label for="dev">Прибор, зав. №</label><input type="text" id="dev" maxlength="60" autocomplete="off"></div>
@@ -228,6 +261,7 @@ header nav{display:flex;flex-wrap:wrap}
 </div>
 </div></section>
 </main>
+<datalist id="tol"><option value="0,04"><option value="0,065"><option value="0,075"><option value="0,1"><option value="0,15"><option value="0,2"><option value="0,25"><option value="0,5"><option value="1"></datalist>
 <div id="msg" role="status"></div>
 
 <script>
@@ -241,7 +275,7 @@ const K=Object.fromEntries(P);
 const SIG={'4–20 мА':[4,20,'мА',3,22],'0–20 мА':[0,20,'мА',0,22],'0–5 мА':[0,5,'мА',0,5.5],'0–10 В':[0,10,'В',0,11],'1–5 В':[1,5,'В',.75,5.5],'2–10 В':[2,10,'В',1.5,11]};
 const EU=['°C','%','м','мм','м³/ч','м³/с','л/мин','т/ч','кг/ч','кг/м³','м/с','мм/с','об/мин','pH'];
 
-const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250',tg:'0,5',tv:'',vn:'4',dev:'',td:'Pt',r0:'100',rl:'0',cj:'20',tsrc:'tt',ttxt:'100',tp:'10',m:{}};
+const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250',tg:'0,075',tv:'',vn:'4',dev:'',td:'Pt',r0:'100',rl:'0',cj:'20',tsrc:'tt',ttxt:'100',tp:'10',qa:'4',qb:'4,04',qk:'ev',qlo:'0',qhi:'10',qeu:'кПа',qt:'red',qd:'0,075',m:{}};
 let S={...DEF,m:{}};
 const KEY='kipia-conv-1';
 
@@ -348,7 +382,7 @@ function calcV(){
   const nan=rows.some(r=>Number.isNaN(r.u)||Number.isNaN(r.d)),nu=rows.filter(r=>r.u!==null).length,nd=rows.filter(r=>r.d!==null).length,all=N+1;
   const top=(k,o)=>rows.reduce((m,r)=>k.reduce((m,x)=>Math.abs(r[x])>(m?Math.abs(m.v):-1)?{v:r[x],r,x}:m,m),null);
   const need=nd?2*all:all;let v,no=false,info='';
-  if(!(tg>0)){v='Нет допуска';info='Укажите допуск погрешности, например 0,5'}
+  if(!(tg>0)){v='Нет допуска';info='Укажите допуск погрешности, например 0,075'}
   else if(tv!==null&&!(tv>=0)){v='Проверьте ввод';info='Допуск вариации должен быть числом'}
   else if(nan){v='Проверьте ввод';info='В измерениях есть не число'}
   else if(rows.some(r=>r.bad)){v='Не годен';no=true;info='Вне допуска, точек: '+rows.filter(r=>r.bad).length}
@@ -383,6 +417,31 @@ function protocol(){
   return[...head,[...$('vh').cells].map(x=>x.textContent).join('\t'),
     ...rows.map(r=>[...r.cells].map(x=>x.firstElementChild?x.firstElementChild.value||'—':clean(x.textContent)).join('\t')),
     'Наибольшая погрешность: '+clean($('vg').textContent),'Наибольшая вариация: '+clean($('vv').textContent),`Заключение: ${R.v} (${R.info})`].join('\n')}
+// ---------- проверка одной точки ----------
+function drawQ(){
+  const a=num(S.qa),b=num(S.qb),lo=num(S.qlo),hi=num(S.qhi),d=num(S.qd),sp=Math.abs(hi-lo),u=S.qeu,ma=S.qk==='sg',ru=ma?'мА':u;
+  $('qdl').textContent=S.qt==='abs'?`Допуск, ± ${u}`:'Допуск, ± %';$('qau').textContent=u;$('qbu').textContent=ru;
+  let m='',v='—',no=false,x=null;
+  if(isNaN(lo)||isNaN(hi))m='Введите шкалу датчика числами';
+  else if(!sp)m='Начало и конец шкалы совпадают';
+  else if(!(d>0))m='Введите допуск больше нуля, например 0,075';
+  else if(isNaN(a)||isNaN(b))m='Введите заданное значение и показание датчика';
+  else if(a<Math.min(lo,hi)-sp*1e-9||a>Math.max(lo,hi)+sp*1e-9)m=`Заданное значение вне шкалы ${fmt(lo)}…${fmt(hi)} ${u}: проверьте шкалу и единицу`;
+  else if(S.qt==='rel'&&!a)m='При заданном нуле допуск в % от значения равен нулю, выберите другой вид допуска';
+  else{
+    const k=ma?16/sp:1, // перевод отклонения в единицы показания
+      lim=(S.qt==='abs'?d:S.qt==='rel'?Math.abs(a)*d/100:sp*d/100)*k,ref=ma?4+16*(a-lo)/(hi-lo):a,D=snap(b-ref,sp*k);
+    no=Math.abs(D)>lim*(1+1e-9);v=no?'Не в допуске':'В допуске';x={lim,ref,D,g:D/(sp*k)*100}}
+  $('qr').textContent=v;$('qr').className=no?'no':'';$('qm').textContent=m;$('qm').className='bad';$('qg').hidden=!x;
+  const sg=(z,p=6)=>(z>0?'+':'')+fmt(z,p);
+  $('qe').textContent=x?(S.qt==='rel'?sg(x.D/(ma?16/sp:1)/Math.abs(a)*100,4)+'\u00a0%':S.qt==='abs'?sg(x.D,4)+'\u00a0'+ru:pct(x.g,1)):'—';
+  $('qf').textContent=x?`${S.qt==='rel'?'от значения':S.qt==='abs'?pct(x.g,1)+' шкалы':'от шкалы'}${S.qt==='abs'?'':`, это ${sg(x.D,4)}\u00a0${ru}`}`:'';
+  $('qi').textContent=x?`Можно ${fmt(x.ref-x.lim,7)}…${fmt(x.ref+x.lim,7)}\u00a0${ru}`:'';
+  $('qx').textContent=x?`Отклонение ${fmt(b)} − ${x.ref<0?`(${fmt(x.ref)})`:fmt(x.ref)} = ${sg(x.D)} ${ru}, допустимо ±${fmt(x.lim)} ${ru}`+
+    (ma?` (${fmt(a)} ${u} это ${fmt(x.ref)} мА)`:'')+`. Приведённая погрешность ${pct(x.g,1)}. Использовано ${fmt(Math.abs(x.D)/x.lim*100,4)} % допуска.`:'—';
+  if(x){$('q1').textContent=fmt(x.ref-x.lim,7);$('q2').textContent=fmt(x.ref,7);$('q3').textContent=fmt(x.ref+x.lim,7);$('qn').style.left=Math.min(100,Math.max(0,50+x.D/x.lim*25))+'%'}
+  return x;
+}
 // ---------- термосопротивления и термопары ----------
 // Термосопротивления: R/R₀ от температуры, ГОСТ 6651-2009, п. 5.2 и приложение Б
 const pt=(A,B,C)=>t=>1+A*t+B*t*t+(t<0?C*(t-100)*t**3:0);
@@ -458,7 +517,7 @@ function drawS(){
   $('t3').textContent=`${fmt(q.lo)}…${fmt(q.hi)} °C`;
 }
 let undo=null; // очищенные измерения, чтобы их можно было вернуть
-const draw=()=>{drawP();drawT();drawV();drawS();save()};
+const draw=()=>{drawP();drawT();drawQ();drawV();drawS();save()};
 
 function start(d){
   let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
@@ -470,9 +529,11 @@ function start(d){
   const opt=a=>a.map(v=>`<option>${esc(v)}</option>`).join('');
   $('pu').innerHTML=opt(P.map(q=>q[0]));$('st').innerHTML=opt(Object.keys(SIG));
   $('eu').innerHTML=`<optgroup label="Давление">${opt(P.map(q=>q[0]))}</optgroup><optgroup label="Другие величины">${opt(EU)}<option value="own">Своя…</option></optgroup>`;
+  $('qeu').innerHTML=`<optgroup label="Давление">${opt(P.map(q=>q[0]))}</optgroup><optgroup label="Другие величины">${opt(EU)}</optgroup>`;
+  if(!K[S.qeu]&&!EU.includes(S.qeu))S.qeu=DEF.qeu;
   $('td').innerHTML=`<optgroup label="Термосопротивления">${Object.keys(RT).map(k=>`<option value="${k}">${RT[k][0]}</option>`).join('')}</optgroup><optgroup label="Термопары">${Object.keys(TN).map(k=>`<option value="${k}">${TN[k][0]}</option>`).join('')}</optgroup>`;
   $('cells').innerHTML=P.map(([n],i)=>`<div class="cell"><button type="button" class="v" data-u="${i}"><span>${n}</span><b></b></button><button type="button" class="c" data-c="${i}" aria-label="Копировать значение, ${n}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 3V2.5h-8v8H3"/></svg></button></div>`).join('');
-  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs','tg','tv','vn','dev','td','r0','rl','cj','tp'];
+  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs','tg','tv','vn','dev','td','r0','rl','cj','tp','qa','qb','qk','qlo','qhi','qeu','qt','qd'];
   F.forEach(k=>{$(k).value=S[k];if(!$(k).value&&S[k])S[k]=$(k).value=DEF[k];
     $(k).addEventListener('input',e=>{
       S[k]=e.target.value;
@@ -502,6 +563,9 @@ function start(d){
     if(undo){S.m[k]=undo;forget()}else{undo=meas();delete S.m[k];$('vx').textContent='Вернуть измерения'}
     built='';drawV();save()});
   $('vc').addEventListener('click',()=>copy(protocol(),'Протокол скопирован, его можно вставить в Excel'));
+  $('qs').addEventListener('click',()=>{S.qlo=S.lo;S.qhi=S.hi;if(S.eu!=='own')S.qeu=S.eu;['qlo','qhi','qeu'].forEach(k=>put(k,S[k]));draw();say(S.eu==='own'?'Шкала перенесена, единицу выберите из списка':'Шкала перенесена')});
+  $('qc').addEventListener('click',()=>{const x=drawQ();if(!x)return say('Сначала исправьте ввод');
+    copy(`Шкала ${fmt(num(S.qlo))}…${fmt(num(S.qhi))} ${S.qeu}, допуск ±${S.qd} ${S.qt==='abs'?S.qeu:S.qt==='rel'?'% от значения':'% от шкалы'}\nЗадано ${S.qa} ${S.qeu}, показание ${S.qb} ${S.qk==='sg'?'мА':S.qeu}\n${$('qx').textContent}\nЗаключение: ${$('qr').textContent}`.replace(/[\u00a0\u202f]/g,' '),'Результат скопирован')});
   solve();draw();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
