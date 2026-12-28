@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Конвертер КИПиА</title>
-<meta name="claude:search" content="Конвертер КИПиА: перевод давления между Па, кПа, МПа, бар, кгс/см², мм вод. ст., мм рт. ст., атм, psi и другими единицами, пересчёт избыточного и абсолютного давления. Второй раздел переводит токовый сигнал 4–20 мА (а также 0–20, 0–5 мА, 0–10 В) в единицы измерения и обратно, со шкалой, таблицей точек и кодом ПЛК. Третий раздел считает приведённую погрешность и вариацию датчика по точкам и сравнивает с допуском. Pressure unit converter and 4-20 mA scaling calculator.">
+<meta name="claude:search" content="Конвертер КИПиА из четырёх разделов: единицы давления (МПа, бар, кгс/см², psi), сигнал 4–20 мА в единицы измерения и обратно, приведённая погрешность датчика по точкам, термосопротивления и термопары (Pt100, 50М, ХА, ХК). Чёрные приборные табло с оранжевой стрелкой. Pressure, 4-20 mA, RTD and thermocouple calculator.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -25,11 +25,11 @@ h1{font-size:22px;font-weight:600;line-height:1.1;margin:0;flex:1 1 200px}
 header a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margin-right:18px;text-underline-offset:5px}header a:last-child{margin-right:0}
 h2{font-size:clamp(28px,4.5vw,42px);font-weight:500;line-height:1.05;letter-spacing:-.02em;margin:0 0 20px}
 h3{font-size:19px;font-weight:600;margin:0}
-#tok{background:var(--face)}
+#tok,#temp{background:var(--face)}
 label,.lab{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 input,select,button{font:inherit;color:inherit;font-size:16px}
 input[type=text],select{width:100%;height:46px;border:1px solid var(--line);border-radius:4px;background:var(--face);padding:0 12px}
-#tok input[type=text],#tok select{background:var(--bg)}
+#tok input[type=text],#tok select,#temp input[type=text],#temp select{background:var(--bg)}
 button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--face);padding:0 14px}
 button:hover{border-color:var(--ink)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
@@ -38,7 +38,7 @@ button:hover{border-color:var(--ink)}
 /* чёрный дисплей прибора */
 .disp{background:#0b0c0d;color:#fff;border-radius:8px;padding:18px 20px}
 .disp label,.disp .lab{color:#b4b8bf}
-.disp input[type=text],#tok .disp input[type=text]{background:none;border:0;border-bottom:2px solid #5a5e66;border-radius:0;height:64px;padding:0;font-size:clamp(34px,6vw,50px);font-weight:500;letter-spacing:-.02em;color:#fff}
+.disp input[type=text],#tok .disp input[type=text],#temp .disp input[type=text]{background:none;border:0;border-bottom:2px solid #5a5e66;border-radius:0;height:64px;padding:0;font-size:clamp(34px,6vw,50px);font-weight:500;letter-spacing:-.02em;color:#fff}
 .disp input[type=text]:focus{outline:0;border-color:var(--hot)}
 .disp select{background:#24262a;border-color:#4a4e55;color:#fff}
 .disp option{background:#24262a;color:#fff}
@@ -109,10 +109,13 @@ dd{margin:0;text-align:right;font-size:20px;font-weight:500}
 #vt td{border:0;padding:0;text-align:left;font-size:16px}#vt td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:400}
 #vt input{text-align:left;max-width:none;margin-top:3px}#vt td:nth-child(8){order:1}#vt td:nth-child(6),#vt td:nth-child(7){order:2}#vt td:nth-child(9){order:3}}
 @media(max-width:600px){header a{margin-right:14px}}
+#temp tr.on td{font-weight:600;color:var(--hotx)}#tstat{margin:14px 0 0}#tstat:empty{display:none}#tstat.bad{color:#ff8a55}#temp .out b{display:block;font-size:clamp(26px,4vw,40px);font-weight:500;line-height:64px;letter-spacing:-.02em}
+header nav{display:flex;flex-wrap:wrap}
+@media(max-width:600px){#temp .out>div{grid-column:1/-1}#temp .out b{line-height:1.3}}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>Конвертер КИПиА</h1><nav><a href="#davl">Давление</a><a href="#tok">4–20 мА</a><a href="#pov">Погрешность</a></nav></div></header>
+<header><div class="in"><h1>Конвертер КИПиА</h1><nav><a href="#davl">Давление</a><a href="#tok">4–20 мА</a><a href="#pov">Погрешность</a><a href="#temp">Температура</a></nav></div></header>
 
 <main>
 <section class="band" id="davl"><div class="in">
@@ -192,6 +195,38 @@ dd{margin:0;text-align:right;font-size:20px;font-weight:500}
 <div class="fx" style="margin-top:20px"><span class="lab">Расчёт для худшей точки</span><span id="vf"></span></div>
 <p class="note" style="margin-top:0">Погрешность приведена к диапазону выходного сигнала. Обратный ход можно не заполнять, тогда вариация не считается. Enter переводит к следующей точке: вверх по шкале, затем обратно. Расчёт не заменяет методику поверки на конкретный прибор.</p>
 </div></section>
+
+<section class="band" id="temp"><div class="in">
+<h2>Термосопротивления и термопары</h2>
+<div class="set">
+  <div style="grid-column:span 2"><label for="td">Датчик</label><select id="td"></select></div>
+  <div class="rt"><label for="r0">R₀ при 0 °C, Ом</label><input type="text" id="r0" inputmode="decimal" autocomplete="off"></div>
+  <div class="rt"><label for="rl">Сопротивление линии, Ом</label><input type="text" id="rl" inputmode="decimal" autocomplete="off"></div>
+  <div class="tp"><label for="cj">Холодный спай, °C</label><div class="pm"><input type="text" id="cj" inputmode="decimal" autocomplete="off"><button type="button" data-neg="cj" aria-label="Сменить знак температуры холодного спая">±</button></div></div>
+</div>
+<div class="disp">
+  <div class="out">
+    <div><label for="tt">Температура</label><div class="pm"><input type="text" id="tt" inputmode="decimal" autocomplete="off"><button type="button" data-neg="tt" aria-label="Сменить знак температуры">±</button></div><div class="u">°C</div></div>
+    <div><label for="tx" id="txl"></label><div class="pm"><input type="text" id="tx" inputmode="decimal" autocomplete="off"><button type="button" data-neg="tx" id="txn" aria-label="Сменить знак ТЭДС">±</button></div><div class="u" id="txu"></div></div>
+    <div><span class="lab">Чувствительность</span><b id="ts"></b><div class="u" id="tsu"></div></div>
+  </div>
+  <p id="tstat" role="status"></p>
+</div>
+<p class="note" id="tn"></p>
+<div class="two">
+  <div>
+    <div class="hd"><h3>Таблица НСХ</h3><select id="tp" aria-label="Шаг таблицы"><option value="1">Шаг 1 °C</option><option value="5">Шаг 5 °C</option><option value="10">Шаг 10 °C</option><option value="50">Шаг 50 °C</option><option value="100">Шаг 100 °C</option></select><button type="button" id="tc">Копировать</button></div>
+    <table id="tq"><thead><tr id="th"></tr></thead><tbody id="tb2"></tbody></table>
+  </div>
+  <div>
+    <h3 style="margin-bottom:14px">Для протокола</h3>
+    <div class="fx"><span class="lab">Датчик</span><span id="t1"></span></div>
+    <div class="fx"><span class="lab">Расчёт</span><span id="t2"></span></div>
+    <div class="fx"><span class="lab">Диапазон НСХ</span><span id="t3"></span></div>
+    <p class="note" style="margin-top:0">НСХ термосопротивлений по ГОСТ 6651-2009, термопар по ГОСТ Р 8.585-2001 (типы K, N, J, E, T, S, R, B по функциям NIST ITS-90, на которых основана эта НСХ).</p>
+  </div>
+</div>
+</div></section>
 </main>
 <div id="msg" role="status"></div>
 
@@ -206,7 +241,7 @@ const K=Object.fromEntries(P);
 const SIG={'4–20 мА':[4,20,'мА',3,22],'0–20 мА':[0,20,'мА',0,22],'0–5 мА':[0,5,'мА',0,5.5],'0–10 В':[0,10,'В',0,11],'1–5 В':[1,5,'В',.75,5.5],'2–10 В':[2,10,'В',1.5,11]};
 const EU=['°C','%','м','мм','м³/ч','м³/с','л/мин','т/ч','кг/ч','кг/м³','м/с','мм/с','об/мин','pH'];
 
-const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250',tg:'0,5',tv:'',vn:'4',dev:'',m:{}};
+const DEF={pv:'0,6',pu:'МПа',pm:'0',pa:'101,325',pd:'6',st:'4–20 мА',lo:'0',hi:'1,6',eu:'МПа',cu:'ед.',ch:'lin',src:'sg',txt:'12',sig:12,np:'4',cd:'27648',rs:'250',tg:'0,5',tv:'',vn:'4',dev:'',td:'Pt',r0:'100',rl:'0',cj:'20',tsrc:'tt',ttxt:'100',tp:'10',m:{}};
 let S={...DEF,m:{}};
 const KEY='kipia-conv-1';
 
@@ -348,8 +383,82 @@ function protocol(){
   return[...head,[...$('vh').cells].map(x=>x.textContent).join('\t'),
     ...rows.map(r=>[...r.cells].map(x=>x.firstElementChild?x.firstElementChild.value||'—':clean(x.textContent)).join('\t')),
     'Наибольшая погрешность: '+clean($('vg').textContent),'Наибольшая вариация: '+clean($('vv').textContent),`Заключение: ${R.v} (${R.info})`].join('\n')}
+// ---------- термосопротивления и термопары ----------
+// Термосопротивления: R/R₀ от температуры, ГОСТ 6651-2009, п. 5.2 и приложение Б
+const pt=(A,B,C)=>t=>1+A*t+B*t*t+(t<0?C*(t-100)*t**3:0);
+const RT={
+  Pt:['Платина Pt, α = 0,00385',-200,850,pt(3.9083e-3,-5.775e-7,-4.183e-12)],
+  P:['Платина П, α = 0,00391',-200,850,pt(3.969e-3,-5.841e-7,-4.33e-12)],
+  Cu:['Медь М, α = 0,00428',-180,200,t=>1+4.28e-3*t+(t<0?-6.2032e-7*t*(t+6.7)+8.5154e-10*t**3:0)],
+  Cu6:['Медь, α = 0,00426 (W₁₀₀ = 1,426)',-50,200,t=>1+4.26e-3*t],
+  Ni:['Никель Н, α = 0,00617',-60,180,t=>1+5.4963e-3*t+6.7556e-6*t*t+(t>100?9.2004e-9*(t-100)*t*t:0)]};
+// Термопары: ТЭДС в мВ при холодном спае 0 °C. Участки [верхняя граница °C, [c0, c1, …]]
+const TC={
+'K':[[0,[0,0.039450128025,2.3622373598e-5,-3.2858906784e-7,-4.9904828777e-9,-6.7509059173e-11,-5.7410327428e-13,-3.1088872894e-15,-1.0451609365e-17,-1.9889266878e-20,-1.6322697486e-23]],
+  [1372,[-0.017600413686,0.038921204975,1.8558770032e-5,-9.9457592874e-8,3.1840945719e-10,-5.6072844889e-13,5.6075059059e-16,-3.2020720003e-19,9.7151147152e-23,-1.2104721275e-26]]],
+'L':[[0,[-5.8952244e-5,0.063391502,6.7592964e-5,2.0672566e-7,5.5720884e-9,5.713386e-11,3.2995593e-13,9.923242e-16,1.2079584e-18]],
+  [800,[-1.8656953e-5,0.063310975,6.0153091e-5,-8.0073134e-8,9.6946071e-11,-3.6047289e-14,-2.4694775e-16,4.2880341e-19,-2.0725297e-22]]],
+'N':[[0,[0,0.026159105962,1.0957484228e-5,-9.3841111554e-8,-4.6412039759e-11,-2.6303357716e-12,-2.2653438003e-14,-7.6089300791e-17,-9.3419667835e-20]],
+  [1300,[0,0.025929394601,1.571014188e-5,4.3825627237e-8,-2.5261169794e-10,6.4311819339e-13,-1.0063471519e-15,9.9745338992e-19,-6.0863245607e-22,2.0849229339e-25,-3.0682196151e-29]]],
+'J':[[760,[0,0.050381187815,3.047583693e-5,-8.568106572e-8,1.3228195295e-10,-1.7052958337e-13,2.0948090697e-16,-1.2538395336e-19,1.5631725697e-23]],
+  [1200,[296.45625681,-1.4976127786,0.0031787103924,-3.1847686701e-6,1.5720819004e-9,-3.0691369056e-13]]],
+'E':[[0,[0,0.058665508708,4.5410977124e-5,-7.7998048686e-7,-2.5800160843e-8,-5.9452583057e-10,-9.3214058667e-12,-1.0287605534e-13,-8.0370123621e-16,-4.3979497391e-18,-1.6414776355e-20,-3.9673619516e-23,-5.5827328721e-26,-3.4657842013e-29]],
+  [1000,[0,0.05866550871,4.5032275582e-5,2.8908407212e-8,-3.3056896652e-10,6.502440327e-13,-1.9197495504e-16,-1.2536600497e-18,2.1489217569e-21,-1.4388041782e-24,3.5960899481e-28]]],
+'T':[[0,[0,0.038748106364,4.4194434347e-5,1.1844323105e-7,2.0032973554e-8,9.0138019559e-10,2.2651156593e-11,3.6071154205e-13,3.8493939883e-15,2.8213521925e-17,1.4251594779e-19,4.8768662286e-22,1.079553927e-24,1.3945027062e-27,7.9795153927e-31]],
+  [400,[0,0.038748106364,3.329222788e-5,2.0618243404e-7,-2.1882256846e-9,1.0996880928e-11,-3.0815758772e-14,4.547913529e-17,-2.7512901673e-20]]],
+'S':[[1064.18,[0,0.00540313308631,1.2593428974e-5,-2.32477968689e-8,3.22028823036e-11,-3.31465196389e-14,2.55744251786e-17,-1.25068871393e-20,2.71443176145e-24]],
+  [1664.5,[1.32900444085,0.00334509311344,6.54805192818e-6,-1.64856259209e-9,1.29989605174e-14]],
+  [1768.1,[146.628232636,-0.258430516752,0.000163693574641,-3.30439046987e-8,-9.43223690612e-15]]],
+'R':[[1064.18,[0,0.00528961729765,1.39166589782e-5,-2.38855693017e-8,3.56916001063e-11,-4.62347666298e-14,5.00777441034e-17,-3.73105886191e-20,1.57716482367e-23,-2.81038625251e-27]],
+  [1664.5,[2.95157925316,-0.00252061251332,1.59564501865e-5,-7.64085947576e-9,2.05305291024e-12,-2.93359668173e-16]],
+  [1768.1,[152.232118209,-0.268819888545,0.000171280280471,-3.45895706453e-8,-9.34633971046e-15]]],
+'B':[[630.615,[0,-0.00024650818346,5.9040421171e-6,-1.3257931636e-9,1.5668291901e-12,-1.694452924e-15,6.2990347094e-19]],
+  [1820,[-3.8938168621,0.02857174747,-8.4885104785e-5,1.5785280164e-7,-1.6835344864e-10,1.1109794013e-13,-4.4515431033e-17,9.8975640821e-21,-9.3791330289e-25]]],
+'A-1':[[2500,[0.00071564735,0.011951905,1.6672625e-5,-2.8287807e-8,2.8397839e-11,-1.8505007e-14,7.3632123e-18,-1.6148878e-21,1.4901679e-25]]],
+'A-2':[[1800,[-0.00010850558,0.011642292,2.1280289e-5,-4.4258402e-8,5.5652058e-11,-4.380131e-14,2.022839e-17,-4.9354041e-21,4.8119846e-25]]],
+'A-3':[[1800,[-0.00010649133,0.011686475,1.8022157e-5,-3.3436998e-8,3.7081688e-11,-2.5748444e-14,1.0301893e-17,-2.0735944e-21,1.467845e-25]]],
+'M':[[100,[2.445556e-6,0.042638917,5.0348392e-5,-4.4974485e-8]]]
+};
+const KX=[0.1185976,-0.0001183432,126.9686]; // экспоненциальная поправка для типа K выше 0 °C
+const TN={'K':['ХА (K), хромель-алюмель',-270],'L':['ХК (L), хромель-копель',-200],'N':['НН (N), нихросил-нисил',-270],'J':['ЖК (J), железо-константан',-210],'E':['ХКн (E), хромель-константан',-270],'T':['МКн (T), медь-константан',-270],'S':['ПП (S), платинородий 10 %',-50],'R':['ПП (R), платинородий 13 %',-50],'B':['ПР (B), платинородий 30/6 %',0],'A-1':['ВР (A-1), вольфрам-рений',0],'A-2':['ВР (A-2), вольфрам-рений',0],'A-3':['ВР (A-3), вольфрам-рений',0],'M':['МК (M), медь-копель',-200]};
+const emf=(n,t)=>{const g=TC[n],i=g.findIndex(q=>t<=q[0]),k=i<0?g.length-1:i;
+  return g[k][1].reduceRight((v,c)=>v*t+c,0)+(n==='K'&&k===1?KX[0]*Math.exp(KX[1]*(t-KX[2])**2):0)};
+// f: характеристика датчика; back: наименьшая температура, где обратный пересчёт однозначен
+function sens(){
+  const r=RT[S.td];
+  if(r){const R0=num(S.r0),rl=num(S.rl);return{rtd:1,name:r[0],lo:r[1],hi:r[2],back:r[1],f:t=>R0*r[3](t),add:rl,u:'Ом',d:3,ok:R0>0&&rl>=0,err:R0>0?'Введите сопротивление линии, например 0':'Введите R₀ больше нуля, например 100'}}
+  const n=TN[S.td],hi=TC[S.td].at(-1)[0],cj=num(S.cj),ok=cj>=n[1]&&cj<=hi;
+  return{rtd:0,name:n[0],lo:n[1],hi,back:S.td==='B'?50:n[1],f:t=>emf(S.td,t),add:ok?-emf(S.td,cj):NaN,cj,u:'мВ',d:3,ok,err:isNaN(cj)?'Введите температуру холодного спая, например 20':'Холодный спай вне диапазона этой термопары'}}
+const inv=(q,v)=>{let a=q.back,b=q.hi;for(let i=0;i<60;i++){const m=(a+b)/2;if(q.f(m)<v)a=m;else b=m}return(a+b)/2};
+const rnd=(v,d)=>Math.sign(v)*Math.round(Math.abs(v)*10**d*(1+1e-12))/10**d||0;
+const fix=(v,d)=>raw(rnd(v,d),12),ffix=(v,d)=>fmt(rnd(v,d),12);
+function drawS(){
+  const q=sens(),x=num(S.ttxt),e=6e-4;let t=NaN,v=NaN,m='';
+  document.querySelectorAll('#temp .rt').forEach(n=>n.hidden=!q.rtd);document.querySelectorAll('#temp .tp').forEach(n=>n.hidden=q.rtd);
+  $('txn').hidden=q.rtd;$('txl').textContent=q.rtd?'Сопротивление на приборе':'ТЭДС на клеммах';$('txu').textContent=q.u;
+  if(!q.ok)m=q.err;
+  else if(isNaN(x))m='Введите число';
+  else if(S.tsrc==='tt'){if(x<q.lo||x>q.hi)m=`Вне диапазона НСХ: ${fmt(q.lo)}…${fmt(q.hi)} °C`;else{t=x;v=q.f(t)+q.add}}
+  else{const w=x-q.add,a=q.f(q.back),b=q.f(q.hi);
+    if(w<a-e)m=q.rtd?'Сопротивление ниже диапазона НСХ: возможно короткое замыкание или выбран не тот датчик':S.td==='B'?'Тип B ниже 50 °C почти не даёт ТЭДС, температуру определить нельзя':'ТЭДС ниже диапазона НСХ: проверьте полярность и тип термопары';
+    else if(w>b+e)m=q.rtd?'Сопротивление выше диапазона НСХ: возможен обрыв или выбран не тот датчик':'ТЭДС выше диапазона НСХ: проверьте тип термопары';
+    else{t=inv(q,w);v=x}}
+  const ok=!isNaN(t);
+  put('tt',S.tsrc==='tt'?S.ttxt:ok?fix(t,2):'');put('tx',S.tsrc==='tx'?S.ttxt:ok?fix(v,q.d):'');
+  $('tstat').textContent=m;$('tstat').className=m?'bad':'';
+  const h=.05,t1=Math.max(q.lo,t-h),t2=Math.min(q.hi,t+h),k=ok?(q.f(t2)-q.f(t1))/(t2-t1):NaN;
+  $('ts').textContent=ok?fmt(q.rtd?k:k*1e3,4):'—';$('tsu').textContent=q.rtd?'Ом/°C':'мкВ/°C';
+  $('tn').textContent=q.rtd?'Сопротивление линии вычитается из показаний прибора. Для двухпроводной схемы введите сопротивление обоих проводов, для трёх- и четырёхпроводной оставьте 0.':'ТЭДС на клеммах уже учитывает холодный спай: её показывает милливольтметр и её нужно подать с калибратора без компенсации. Если компенсация включена, введите холодный спай 0 °C.';
+  // таблица вокруг текущей температуры
+  const st=+S.tp,c0=ok?t:Math.min(q.hi,Math.max(q.lo,0)),mid=Math.round(c0/st)*st,P0=Math.ceil(q.lo/st),P1=Math.floor(q.hi/st),n0=Math.max(P0,Math.min(P1-10,Math.round(c0/st)-5));
+  $('th').innerHTML=['Температура, °C',...(q.rtd?['Датчик, Ом','С линией, Ом']:['ТЭДС при 0 °C, мВ','На клеммах, мВ'])].map(z=>`<th>${z}</th>`).join('');
+  $('tb2').innerHTML=q.ok?Array.from({length:Math.min(11,P1-n0+1)},(_,i)=>{const z=(n0+i)*st;return`<tr${z===mid&&ok?' class="on"':''}><td>${fmt(z)}</td><td>${ffix(q.f(z),q.d)}</td><td>${ffix(q.f(z)+q.add,q.d)}</td></tr>`}).join(''):'';
+  $('t1').textContent=q.name+(q.rtd&&q.ok?`, R₀ = ${fmt(num(S.r0))} Ом`:'');
+  $('t2').textContent=!ok?'—':q.rtd?`R(${ffix(t,2)} °C) = ${ffix(q.f(t),3)} Ом`+(q.add?`, с линией ${ffix(q.f(t),3)} + ${fmt(q.add)} = ${ffix(v,3)} Ом`:''):`U = E(${ffix(t,2)} °C) − E(${fmt(q.cj)} °C) = ${ffix(q.f(t),3)} − ${q.add>0?`(${ffix(-q.add,3)})`:ffix(-q.add,3)} = ${ffix(v,3)} мВ`;
+  $('t3').textContent=`${fmt(q.lo)}…${fmt(q.hi)} °C`;
+}
 let undo=null; // очищенные измерения, чтобы их можно было вернуть
-const draw=()=>{drawP();drawT();drawV();save()};
+const draw=()=>{drawP();drawT();drawV();drawS();save()};
 
 function start(d){
   let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
@@ -357,25 +466,31 @@ function start(d){
   for(const k in DEF)if(src[k]!==null&&typeof src[k]===typeof DEF[k])S[k]=src[k];
   if(!K[S.pu])S.pu=DEF.pu;if(!SIG[S.st])S.st=DEF.st;if(!K[S.eu]&&!EU.includes(S.eu)&&S.eu!=='own')S.eu=DEF.eu;
   if(!['sg','ev','pc'].includes(S.src))S.src='sg';
+  if(!RT[S.td]&&!TN[S.td])S.td=DEF.td;if(!['tt','tx'].includes(S.tsrc))S.tsrc='tt';
   const opt=a=>a.map(v=>`<option>${esc(v)}</option>`).join('');
   $('pu').innerHTML=opt(P.map(q=>q[0]));$('st').innerHTML=opt(Object.keys(SIG));
   $('eu').innerHTML=`<optgroup label="Давление">${opt(P.map(q=>q[0]))}</optgroup><optgroup label="Другие величины">${opt(EU)}<option value="own">Своя…</option></optgroup>`;
+  $('td').innerHTML=`<optgroup label="Термосопротивления">${Object.keys(RT).map(k=>`<option value="${k}">${RT[k][0]}</option>`).join('')}</optgroup><optgroup label="Термопары">${Object.keys(TN).map(k=>`<option value="${k}">${TN[k][0]}</option>`).join('')}</optgroup>`;
   $('cells').innerHTML=P.map(([n],i)=>`<div class="cell"><button type="button" class="v" data-u="${i}"><span>${n}</span><b></b></button><button type="button" class="c" data-c="${i}" aria-label="Копировать значение, ${n}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 3V2.5h-8v8H3"/></svg></button></div>`).join('');
-  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs','tg','tv','vn','dev'];
+  const F=['pv','pu','pm','pa','pd','st','lo','hi','eu','cu','ch','np','cd','rs','tg','tv','vn','dev','td','r0','rl','cj','tp'];
   F.forEach(k=>{$(k).value=S[k];if(!$(k).value&&S[k])S[k]=$(k).value=DEF[k];
     $(k).addEventListener('input',e=>{
       S[k]=e.target.value;
+      if(k==='td'&&S.tsrc==='tx'&&$('tt').value){S.tsrc='tt';S.ttxt=$('tt').value} // при смене датчика держим температуру
       if(k==='st'){ // сохранить положение на шкале при смене типа сигнала
         const [a,b]=SIG[S.st],q=(num($('pc').value)||0)/100,x=p2x(q);S.src='sg';S.sig=a+(isFinite(x)?x:0)*(b-a);S.txt=raw(S.sig,7)}
       if(k==='ch'&&S.src==='pc'||k==='lo'||k==='hi'||k==='ch')if(S.src!=='sg'&&S.sig!==null){S.src='sg';S.txt=raw(S.sig,7)}
       solve();draw()})});
   ['ev','sg','pc'].forEach(k=>$(k).addEventListener('input',e=>{S.src=k;S.txt=e.target.value;solve();draw()}));
+  ['tt','tx'].forEach(k=>$(k).addEventListener('input',e=>{S.tsrc=k;S.ttxt=e.target.value;drawS();save()}));
   $('sl').addEventListener('input',e=>{S.src='sg';S.txt=raw(+e.target.value,5);solve();draw()});
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
     if(D.neg){const i=$(D.neg),t=i.value.trim();i.value=/^[-−]/.test(t)?t.slice(1):'-'+t.replace(/^\+/,'');i.dispatchEvent(new Event('input'));i.focus()}
     if(D.u){const v=num(S.pv);if(!isNaN(v))S.pv=raw(v*K[S.pu]/P[D.u][1]);S.pu=P[D.u][0];put('pv',S.pv);put('pu',S.pu);draw()}
     if(D.c){const v=pOut();if(isFinite(v)){const t=raw(v/P[D.c][1],+S.pd);copy(t,`Скопировано: ${t} ${P[D.c][0]}`)}}});
-  $('ct').addEventListener('click',()=>copy([...document.querySelectorAll('#tok table tr')].map(r=>[...r.cells].map(c=>c.textContent.replace(/[\u00a0\u202f]/g,c.tagName==='TD'?'':' ').replace('−','-')).join('\t')).join('\n'),'Таблица скопирована, её можно вставить в Excel'));
+  const tsv=q=>[...document.querySelectorAll(q)].map(r=>[...r.cells].map(c=>c.textContent.replace(/[\u00a0\u202f]/g,c.tagName==='TD'?'':' ').replace('−','-')).join('\t')).join('\n'),done='Таблица скопирована, её можно вставить в Excel';
+  $('ct').addEventListener('click',()=>copy(tsv('#tok table tr'),done));
+  $('tc').addEventListener('click',()=>copy($('t1').textContent+'\n'+tsv('#tq tr'),done));
   // измерения
   const hit=e=>/^(up|dn)(\d+)$/.exec(e.target.id);
   const forget=()=>{undo=null;$('vx').textContent='Очистить измерения'};
